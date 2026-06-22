@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+  <title>常铁校园喵星档案库</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    body { background: #fbf7f0; font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif; }
+    .card-shadow { box-shadow: 0 8px 20px rgba(210, 180, 140, 0.12); transition: box-shadow 0.25s ease, transform 0.2s ease; }
+    .card-shadow:hover { box-shadow: 0 16px 32px rgba(180, 140, 100, 0.18); transform: translateY(-4px); }
+    .tag-pill { border-radius: 40px; padding: 0.2rem 0.8rem; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.02em; background: #f0e5d8; color: #5f4c3b; }
+    .btn-soft { background: #f0ebe3; color: #4d3e30; border-radius: 40px; padding: 0.3rem 1rem; transition: 0.15s; cursor: pointer; }
+    .btn-soft:hover { background: #e5d9cd; }
+    .btn-primary-soft { background: #e8dccc; color: #3f3226; border-radius: 30px; padding: 0.25rem 1.2rem; transition: 0.15s; cursor: pointer; }
+    .btn-primary-soft:hover { background: #dccfc0; }
+    .filter-btn { border-radius: 40px; padding: 0.2rem 0.9rem; font-size: 0.8rem; background: transparent; color: #5f4c3b; border: 1px solid #ddd0c0; transition: 0.15s; cursor: pointer; }
+    .filter-btn.active { background: #dccfc0; border-color: #b7a48b; color: #2f241b; font-weight: 500; }
+    .filter-btn:hover { background: #e8ddd0; }
+    .modal-fade { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    .cat-img-placeholder { background: #e8dfd3; display: flex; align-items: center; justify-content: center; color: #9b897a; font-size: 2.8rem; min-height: 130px; border-radius: 20px; overflow: hidden; }
+    .cat-img-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+    .bg-soft-cream { background: #fcf7f0; }
+    .border-soft { border-color: #e5d9cd; }
+    .text-soft-brown { color: #3f3226; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+
+  <div id="app" class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+
+    <header class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2">
+        <img src="LOGO/QIANG.jpg" alt="常铁校园喵星档案库" width="40" height="40" onerror="this.style.display='none'" />
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-wide text-[#3f3226]">常铁校园喵星档案库</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto py-1 no-scrollbar">
+        <button class="filter-btn active" data-filter="all">全部猫咪</button>
+        <button class="filter-btn" data-filter="kitten">幼猫</button>
+        <button class="filter-btn" data-filter="male">成年公猫</button>
+        <button class="filter-btn" data-filter="female">成年母猫</button>
+        <button class="filter-btn" data-filter="neutered">绝育猫</button>
+        <button class="filter-btn" data-filter="friendly">亲人</button>
+        <button class="filter-btn" data-filter="shy">怕人</button>
+      </div>
+    </header>
+
+    <div class="mb-6">
+      <div class="relative">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[#b7a48b]"></i>
+        <input id="searchInput" type="text" placeholder="搜索名字、花色、出没地点…" 
+               class="w-full pl-9 pr-4 py-2.5 rounded-3xl border border-[#ddd0c0] bg-white/70 focus:outline-none focus:ring-2 focus:ring-[#dccfc0] focus:border-transparent text-[#3f3226] placeholder:text-[#b7a48b]" />
+      </div>
+    </div>
+
+    <div id="cardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 auto-rows-fr"></div>
+
+    <footer class="mt-12 pt-5 pb-3 border-t border-[#e5d9cd] text-[#5f4c3b] text-sm flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-shield-alt text-[#b7a48b]"></i>
+        <span>🐾 校园护猫社团 · 文明投喂 · 不惊扰</span>
+      </div>
+      <div class="flex gap-4 text-[#7a6957]">
+        <span><i class="far fa-edit mr-1"></i>投稿猫咪加圈主微信</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 模态框 -->
+  <div id="modalOverlay" class="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-opacity">
+    <div id="modalCard" class="bg-[#fcf7f0] max-w-lg w-full rounded-3xl p-6 shadow-2xl modal-fade max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start mb-3">
+        <h2 id="modalName" class="text-2xl font-semibold text-[#3f3226]">猫咪名字</h2>
+        <button id="modalCloseBtn" class="text-2xl text-[#7a6957] hover:text-[#3f3226]">&times;</button>
+      </div>
+      <div id="modalImages" class="flex gap-2 overflow-x-auto pb-2 mb-3"></div>
+      <div id="modalDetail" class="space-y-2 text-[#3f3226] text-sm">
+        <p><span class="font-medium">故事：</span><span id="modalStory">校园小明星，喜欢晒太阳。</span></p>
+        <div><span class="font-medium">时间线</span>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[#5f4c3b]" id="modalTimeline">
+            <li>🐾 暂无记录</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-4 flex gap-3">
+        <button id="modalFeedBtn" class="btn-primary-soft px-4 py-1.5">❤️ 新增投喂</button>
+        <button id="modalCloseBtn2" class="btn-soft px-4 py-1.5">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ======= 猫咪数据 =======
+      const CATS = [
+        { 
+          id: 1, name: '驿站大橘', age: '2岁', gender: '公', neutered: true, 
+          personality: '亲人', color: '橘色', location: '驿站', 
+          story: '每天准时蹲守驿站门口，最爱鸡胸肉。', 
+          tip: '投喂时请放纸碗里，不要直接扔地上。', 
+          rescue: '暂未有救助记录', 
+          cover: 'photos/1.yizhandaju/0.jpg',
+          images: ['photos/1.yizhandaju/1.jpg', 'photos/1.yizhandaju/2.jpg'] 
+        },
+        { 
+          id: 2, name: '狸花小虎', age: '1岁', gender: '公', neutered: true, 
+          personality: '亲人', color: '狸花', location: '宿舍楼', 
+          story: '目前初次发现在一号楼门口。', 
+          tip: '目前还是小奶猫，建议猫粮泡软喂食。', 
+          rescue: '暂未有救助记录', 
+          cover: 'photos/2.xiaohu/0.jpg',
+          images: ['photos/2.xiaohu/1.jpg', 'photos/2.xiaohu/2.jpg'] 
+        },
+        { 
+          id: 3, name: '幼猫三剑客', age: '3个月', gender: '幼', neutered: false, 
+          personality: '怕人', color: '橘+三花', location: '教学楼', 
+          story: '三只小奶猫，经常可以听到喵喵叫，警惕性高，但很聪明。', 
+          tip: '幼猫粮用温水泡软。', 
+          rescue: '暂未有救助记录', 
+          cover: 'photos/3.sanjianke/0.jpg',
+          images: [] 
+        },
+        { 
+          id: 4, name: '超市小橘', age: '1岁', gender: '公', neutered: true, 
+          personality: '亲人', color: '橘色', location: '操场', 
+          story: '尾巴很短，常在超市门口和同学们玩，目前已失踪。', 
+          tip: '投喂后走远，它会悄悄来吃。', 
+          rescue: '暂未有救助记录', 
+          cover: 'photos/4.chaoshixiaoju/0.jpg',
+          images: ['photos/4.chaoshixiaoju/1.jpg', 'photos/4.chaoshixiaoju/2.jpg', 'photos/4.chaoshixiaoju/3.jpg'] 
+        },
+      ];
+
+      let currentFilter = 'all';
+      let searchText = '';
+
+      const grid = document.getElementById('cardGrid');
+      const searchInput = document.getElementById('searchInput');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalName = document.getElementById('modalName');
+      const modalStory = document.getElementById('modalStory');
+      const modalImages = document.getElementById('modalImages');
+      const modalTimeline = document.getElementById('modalTimeline');
+      const closeBtn1 = document.getElementById('modalCloseBtn');
+      const closeBtn2 = document.getElementById('modalCloseBtn2');
+      const modalFeedBtn = document.getElementById('modalFeedBtn');
+
+      // ----- 辅助函数：创建带错误处理的图片元素 -----
+      function createImageElement(src, alt, className) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = alt || '猫咪照片';
+        img.className = className || 'w-20 h-20 object-cover rounded-xl flex-shrink-0';
+        img.onerror = function() {
+          // 图片加载失败时替换为占位符
+          const placeholder = document.createElement('div');
+          placeholder.className = 'w-20 h-20 flex-shrink-0 rounded-xl bg-gray-200 flex items-center justify-center text-sm text-gray-500';
+          placeholder.textContent = '📸';
+          this.parentNode.replaceChild(placeholder, this);
+        };
+        return img;
+      }
+
+      // ----- 渲染卡片 -----
+      function renderCards() {
+        let filtered = CATS.filter(cat => {
+          const searchMatch = !searchText || 
+            cat.name.includes(searchText) || 
+            cat.color.includes(searchText) || 
+            cat.location.includes(searchText);
+          if (!searchMatch) return false;
+
+          if (currentFilter === 'all') return true;
+          if (currentFilter === 'kitten') return cat.age.includes('月') || cat.age === '幼';
+          if (currentFilter === 'male') return cat.gender === '公' && !cat.age.includes('月');
+          if (currentFilter === 'female') return cat.gender === '母' && !cat.age.includes('月');
+          if (currentFilter === 'neutered') return cat.neutered === true;
+          if (currentFilter === 'friendly') return cat.personality === '亲人';
+          if (currentFilter === 'shy') return cat.personality === '怕人';
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-10 text-[#7a6957]"><i class="fas fa-paw text-4xl block mb-2"></i>没有找到匹配的猫咪档案 🐾</div>`;
+          return;
+        }
+
+        let html = '';
+        filtered.forEach(cat => {
+          const genderIcon = cat.gender === '公' ? '♂' : '♀';
+          const neuterText = cat.neutered ? '已绝育' : '未绝育';
+          const personalityColor = cat.personality === '亲人' ? 'bg-[#d6cfb8] text-[#3f3226]' : 'bg-[#dccfc0] text-[#3f3226]';
+          
+          // 封面图
+          const coverImg = cat.cover ? 
+            `<img src="${cat.cover}" alt="${cat.name}" onerror="this.parentElement.innerHTML='🐈'" class="w-full h-full object-cover" />` : 
+            '🐈';
+
+          html += `
+            <div class="bg-white/80 rounded-3xl p-4 card-shadow border border-[#e5d9cd] flex flex-col" data-id="${cat.id}">
+              <div class="cat-img-placeholder w-full aspect-[4/3] mb-3 text-5xl relative overflow-hidden rounded-2xl">
+                ${coverImg}
+              </div>
+              <div class="flex items-start justify-between">
+                <h3 class="text-lg font-semibold text-[#3f3226]">${cat.name}</h3>
+                <span class="tag-pill text-xs ${personalityColor}">${cat.personality}</span>
+              </div>
+              <div class="flex flex-wrap gap-1 text-xs text-[#5f4c3b] mt-1">
+                <span>${cat.color}</span> · <span>${cat.age}</span> · <span>${genderIcon} ${cat.gender}</span> · <span>${neuterText}</span>
+              </div>
+              <div class="mt-1 text-sm text-[#7a6957]"><i class="fas fa-map-pin mr-1"></i>${cat.location}</div>
+              <div class="text-xs text-[#5f4c3b] leading-relaxed mt-2 line-clamp-2">
+                <span class="font-medium">故事：</span>${cat.story}
+              </div>
+              <div class="text-xs text-[#7a6957] mt-1"><span class="font-medium">投喂贴士：</span>${cat.tip}</div>
+              <div class="text-xs text-[#7a6957]"><span class="font-medium">救助：</span>${cat.rescue}</div>
+              <div class="flex items-center justify-between mt-3 pt-2 border-t border-[#ede5db]">
+                <button class="detail-btn btn-soft text-xs px-3 py-1" data-id="${cat.id}"><i class="far fa-eye mr-1"></i>查看详情</button>
+                <button class="feed-btn btn-primary-soft text-xs px-3 py-1" data-id="${cat.id}"><i class="fas fa-plus-circle mr-1"></i>新增投喂</button>
+              </div>
+            </div>
+          `;
+        });
+        grid.innerHTML = html;
+      }
+
+      // ----- 打开模态框 -----
+      function openModal(catId) {
+        const cat = CATS.find(c => c.id === catId);
+        if (!cat) return;
+
+        modalName.textContent = cat.name + ' · ' + cat.color;
+        modalStory.textContent = cat.story + ' 投喂小贴士：' + cat.tip;
+
+        // 时间线
+        let timelineHtml = `<li>🐾 ${cat.rescue || '暂无救助记录'}</li>`;
+        if (cat.neutered) timelineHtml += `<li>🏥 已绝育</li>`;
+        timelineHtml += `<li>🏡 待领养 / 放归校园</li>`;
+        modalTimeline.innerHTML = timelineHtml;
+
+        // 图集渲染
+        modalImages.innerHTML = '';
+        if (cat.images && cat.images.length > 0) {
+          cat.images.forEach(imgPath => {
+            // ✅ 使用辅助函数创建图片，onerror 在函数内部处理
+            const img = createImageElement(imgPath, cat.name);
+            modalImages.appendChild(img);
+          });
+        } else {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'w-20 h-20 flex-shrink-0 rounded-xl bg-gray-200 flex items-center justify-center text-sm text-gray-500';
+          placeholder.textContent = '📸 暂无';
+          modalImages.appendChild(placeholder);
+        }
+
+        modalOverlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modalOverlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      // ----- 事件绑定 -----
+      function bindEvents() {
+        grid.addEventListener('click', function(e) {
+          const target = e.target.closest('button');
+          if (!target) return;
+          const card = target.closest('[data-id]');
+          if (!card) return;
+          const id = parseInt(card.dataset.id, 10);
+          if (target.classList.contains('detail-btn') || target.closest('.detail-btn')) {
+            openModal(id);
+          } else if (target.classList.contains('feed-btn') || target.closest('.feed-btn')) {
+            alert('🐾 已记录一次投喂！谢谢你的爱心 💕');
+          }
+        });
+
+        filterBtns.forEach(btn => {
+          btn.addEventListener('click', function() {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.dataset.filter;
+            renderCards();
+          });
+        });
+
+        searchInput.addEventListener('input', function() {
+          searchText = this.value.trim();
+          renderCards();
+        });
+
+        closeBtn1.addEventListener('click', closeModal);
+        closeBtn2.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', function(e) {
+          if (e.target === modalOverlay) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        modalFeedBtn.addEventListener('click', function() {
+          alert('🥫 感谢您的投喂！猫咪会开心的 🐱');
+        });
+      }
+
+      renderCards();
+      bindEvents();
+
+    })();
+  </script>
+</body>
+</html>
